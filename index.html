@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Neverlose CFG BY SKARY</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: #05070a;
+            color: #e0e0e0;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+            font-family: 'Inter', sans-serif;
+            position: relative;
+        }
+
+        /* --- ФОН: ЛЕТАЮЩИЕ ЗВЁЗДЫ --- */
+        #stars-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            pointer-events: none;
+            background: radial-gradient(ellipse at bottom, #0a1020 0%, #05070a 100%);
+        }
+
+        /* --- АНИМАЦИИ --- */
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 20px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            animation: fadeInUp 1s cubic-bezier(0.23, 1, 0.32, 1) both;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* --- ГЛАВНАЯ КАРТОЧКА --- */
+        .main-card {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 40px;
+            background: rgba(15, 18, 24, 0.75);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 12px;
+            padding: 35px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7), inset 0 0 0 1px rgba(255, 255, 255, 0.02);
+            margin-bottom: 25px;
+            width: 100%;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .main-card:hover {
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.8), inset 0 0 0 1px rgba(255, 255, 255, 0.05);
+        }
+
+        /* --- СЕКЦИЯ С КАРТИНКОЙ --- */
+        .image-section {
+            flex: 1;
+            min-width: 300px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+
+        .image-wrapper {
+            position: relative;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            transition: transform 0.4s ease, box-shadow 0.4s ease;
+        }
+
+        .image-wrapper img {
+            width: 100%;
+            max-width: 500px;
+            height: auto;
+            display: block;
+            border-radius: 8px;
+            filter: brightness(0.95) contrast(1.05);
+            transition: filter 0.3s ease;
+        }
+
+        .image-wrapper:hover img {
+            filter: brightness(1.05) contrast(1.1);
+        }
+
+        .image-wrapper::before {
+            content: '';
+            position: absolute;
+            inset: -2px;
+            background: linear-gradient(45deg, #3a7bd5, #00d2ff, #3a7bd5);
+            z-index: -1;
+            border-radius: 10px;
+            filter: blur(15px);
+            opacity: 0;
+            transition: opacity 0.4s ease;
+        }
+
+        .image-wrapper:hover::before {
+            opacity: 0.6;
+        }
+
+        /* --- ТЕКСТОВАЯ СЕКЦИЯ --- */
+        .text-section {
+            flex: 1;
+            min-width: 300px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .title {
+            font-size: 3.2rem;
+            font-weight: 800;
+            line-height: 1.1;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            background: linear-gradient(90deg, #ffffff, #a0c0ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -0.5px;
+        }
+
+        .subtitle {
+            font-size: 1rem;
+            color: #8892a0;
+            margin-bottom: 25px;
+            line-height: 1.7;
+            border-left: 3px solid #3a7bd5;
+            padding-left: 15px;
+            text-align: left;
+        }
+
+        .subtitle strong { color: #e0e0e0; font-weight: 700; }
+        .subtitle span { color: #3a7bd5; font-weight: 700; }
+
+        /* --- КНОПКИ --- */
+        .download-buttons {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-top: 10px;
+        }
+
+        .btn {
+            padding: 14px 28px;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            text-transform: uppercase;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: all 0.25s ease;
+            border: 1px solid transparent;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-primary {
+            background: #3a7bd5;
+            color: #fff;
+            box-shadow: 0 0 20px rgba(58, 123, 213, 0.3);
+        }
+
+        .btn-primary:hover {
+            background: #4a8be5;
+            box-shadow: 0 0 30px rgba(58, 123, 213, 0.5);
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.05);
+            color: #c0c8d0;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+            border-color: #3a7bd5;
+            box-shadow: 0 0 20px rgba(58, 123, 213, 0.15);
+            transform: translateY(-2px);
+        }
+
+        /* --- КАРТОЧКА CRACKS --- */
+        .cracks-card {
+            width: 100%;
+            max-width: 1200px;
+            background: rgba(15, 18, 24, 0.75);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 12px;
+            padding: 35px;
+            margin-bottom: 25px;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.6);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 30px;
+            transition: box-shadow 0.3s ease;
+        }
+
+        .cracks-card:hover {
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8);
+        }
+
+        .cracks-icon {
+            flex-shrink: 0;
+            width: 80px;
+            height: 80px;
+            background: rgba(58, 123, 213, 0.1);
+            border: 1px solid rgba(58, 123, 213, 0.3);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #3a7bd5;
+        }
+
+        .cracks-icon svg {
+            width: 40px;
+            height: 40px;
+            fill: currentColor;
+        }
+
+        .cracks-content {
+            flex: 1;
+            min-width: 250px;
+        }
+
+        .cracks-title {
+            font-size: 1.5rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+            color: #e0e0e0;
+            letter-spacing: 0.5px;
+        }
+
+        .cracks-desc {
+            font-size: 0.95rem;
+            color: #8892a0;
+            line-height: 1.6;
+            margin-bottom: 15px;
+        }
+
+        .cracks-desc strong {
+            color: #3a7bd5;
+            font-weight: 600;
+        }
+
+        /* --- НОВАЯ ЗЕЛЁНАЯ КАРТОЧКА SKEET --- */
+        .skeet-card {
+            width: 100%;
+            max-width: 1200px;
+            background: rgba(10, 20, 10, 0.75);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border: 1px solid rgba(0, 255, 100, 0.15);
+            border-radius: 12px;
+            padding: 35px;
+            margin-bottom: 25px;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.6), inset 0 0 20px rgba(0, 255, 100, 0.03);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 30px;
+            transition: box-shadow 0.3s ease, border-color 0.3s ease;
+        }
+
+        .skeet-card:hover {
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8), inset 0 0 30px rgba(0, 255, 100, 0.08);
+            border-color: rgba(0, 255, 100, 0.3);
+        }
+
+        .skeet-icon {
+            flex-shrink: 0;
+            width: 80px;
+            height: 80px;
+            background: rgba(0, 255, 100, 0.1);
+            border: 1px solid rgba(0, 255, 100, 0.3);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #00ff64;
+        }
+
+        .skeet-icon svg {
+            width: 40px;
+            height: 40px;
+            fill: currentColor;
+        }
+
+        .skeet-content {
+            flex: 1;
+            min-width: 250px;
+        }
+
+        .skeet-title {
+            font-size: 1.5rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+            color: #00ff64;
+            letter-spacing: 0.5px;
+            text-shadow: 0 0 10px rgba(0, 255, 100, 0.3);
+        }
+
+        .skeet-desc {
+            font-size: 0.95rem;
+            color: #a0b0a5;
+            line-height: 1.6;
+            margin-bottom: 15px;
+        }
+
+        .skeet-desc strong {
+            color: #00ff64;
+            font-weight: 600;
+        }
+
+        .btn-skeet {
+            background: linear-gradient(135deg, #00ff64, #00aa40);
+            color: #000;
+            box-shadow: 0 0 20px rgba(0, 255, 100, 0.2);
+            display: inline-flex;
+            width: auto;
+            padding: 14px 28px;
+            border-radius: 6px;
+            font-weight: 700;
+            font-size: 0.95rem;
+            text-transform: uppercase;
+            text-decoration: none;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: all 0.25s ease;
+            border: 1px solid transparent;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-skeet:hover {
+            background: linear-gradient(135deg, #33ff88, #00cc50);
+            box-shadow: 0 0 30px rgba(0, 255, 100, 0.5);
+            transform: translateY(-2px);
+        }
+
+        /* --- ПОДВАЛ --- */
+        .footer {
+            width: 100%;
+            text-align: center;
+            padding: 20px 0;
+            margin-top: auto;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            animation: fadeInUp 1.4s ease both;
+            animation-delay: 0.3s;
+        }
+
+        .social-title {
+            color: #556677;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 15px;
+        }
+
+        .social-links {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .social-link {
+            color: #8892a0;
+            text-decoration: none;
+            font-weight: 500;
+            padding: 10px 20px;
+            border-radius: 6px;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            transition: all 0.25s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.9rem;
+        }
+
+        .social-link:hover {
+            color: #fff;
+            background: rgba(58, 123, 213, 0.1);
+            border-color: #3a7bd5;
+            box-shadow: 0 0 15px rgba(58, 123, 213, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .social-link svg { width: 18px; height: 18px; fill: currentColor; }
+
+        .copyright {
+            margin-top: 20px;
+            font-size: 0.8rem;
+            color: #445566;
+        }
+        .copyright span {
+            color: #3a7bd5;
+            font-weight: 600;
+        }
+
+        /* --- АДАПТИВНОСТЬ --- */
+        @media (max-width: 768px) {
+            .main-card { padding: 20px; flex-direction: column; align-items: center; }
+            .title { font-size: 2rem; text-align: center; }
+            .subtitle { text-align: center; border-left: none; border-bottom: 2px solid #3a7bd5; padding-bottom: 10px; padding-left: 0; }
+            .download-buttons { justify-content: center; width: 100%; }
+            .btn { width: 100%; }
+            .cracks-card, .skeet-card { padding: 20px; flex-direction: column; align-items: flex-start; gap: 15px; }
+            .cracks-icon, .skeet-icon { width: 60px; height: 60px; }
+            .cracks-icon svg, .skeet-icon svg { width: 30px; height: 30px; }
+            .btn-skeet { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ФОН С ЛЕТАЮЩИМИ ЗВЁЗДАМИ -->
+    <canvas id="stars-canvas"></canvas>
+
+    <div class="container">
+        <!-- ГЛАВНАЯ КАРТОЧКА -->
+        <div class="main-card">
+            
+            <div class="image-section">
+                <div class="image-wrapper" id="tiltImage">
+                    <!-- Замените nl-logo.jpg на путь к вашему логотипу NL -->
+                    <img src="nl-logo.jpg" alt="Neverlose Logo">
+                </div>
+            </div>
+
+            <div class="text-section">
+                <h1 class="title">Neverlose CFG<br>BY SKARY</h1>
+                
+                <p class="subtitle">
+                    <strong>Neverlose</strong> — это один из самых известных и мощных приватных читов для Counter-Strike, ориентированный на игру <strong>HVH</strong> (Hacker Vs Hacker). <br><br>
+                    <strong>Neverlose</strong> славится своим невероятно стабильным и качественным <strong>Legitbot</strong>, а также продвинутой системой <strong>Anti-Aim</strong>, которая позволяет доминировать в любых ситуациях. <br><br>
+                    <span>Разработчик</span> — команда профессионалов, которая постоянно обновляет продукт и добавляет новые функции, делая его лучшим выбором для серьёзных игроков.
+                </p>
+
+                <div class="download-buttons">
+                    <a href="https://pixeldrain.com/" target="_blank" class="btn btn-primary">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                        Скачать (Pixeldrain)
+                    </a>
+                    
+                    <a href="https://drive.google.com/" target="_blank" class="btn btn-secondary">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+                        Зеркало (Google Drive)
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- КАРТОЧКА: NEVERLOSE CRACKS -->
+        <div class="cracks-card">
+            <div class="cracks-icon">
+                <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/>
+                </svg>
+            </div>
+            <div class="cracks-content">
+                <div class="cracks-title">Neverlose Cracks</div>
+                <div class="cracks-desc">
+                    Огромная коллекция <strong>паков для всех кряков Neverlose</strong>. Включает в себя конфиги для различных стилей игры: от агрессивного HVH до скрытного Legit. Установка производится через <strong>Google Drive</strong>. Все паки проверены и готовы к использованию.
+                </div>
+                <a href="https://drive.google.com/" target="_blank" class="btn btn-primary" style="display: inline-flex; width: auto;">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                    Скачать паки (Google Drive)
+                </a>
+            </div>
+        </div>
+
+        <!-- НОВАЯ ЗЕЛЁНАЯ КАРТОЧКА: SKEET -->
+        <div class="skeet-card">
+            <div class="skeet-icon">
+                <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+                </svg>
+            </div>
+            <div class="skeet-content">
+                <div class="skeet-title">Skeet</div>
+                <div class="skeet-desc">
+                    Переход на наш сайт <strong>Skeet HvH</strong> (ранее Gamesense). Легендарный чит для CS, который считается эталоном качества в мире HVH. Огромный выбор функций, невероятная стабильность и лучшие конфиги от топовых игроков. Наш сайт: <strong>skarycc.github.io/SkeetHvH</strong>
+                </div>
+                <a href="https://skarycc.github.io/SkeetHvH/" target="_blank" class="btn-skeet">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+                    Перейти на Skeet HvH
+                </a>
+            </div>
+        </div>
+
+        <!-- ПОДВАЛ С СОЦСЕТЯМИ -->
+        <footer class="footer">
+            <div class="social-title">Наши контакты</div>
+            <div class="social-links">
+                <a href="https://t.me/skarytgk" target="_blank" class="social-link">
+                    <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>
+                    Telegram
+                </a>
+                <a href="https://discord.gg/JPbeSXfgnr" target="_blank" class="social-link">
+                    <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"/></svg>
+                    Discord
+                </a>
+            </div>
+        </footer>
+
+        <!-- COPYRIGHT -->
+        <div class="copyright">
+            Copyright &copy; 2026 <span>skarycc</span>. All rights reserved.
+        </div>
+    </div>
+
+    <!-- СКРИПТЫ -->
+    <script>
+        // --- 3D ТИЛТ ДЛЯ ФОТО ---
+        const imageWrapper = document.getElementById('tiltImage');
+
+        imageWrapper.addEventListener('mousemove', (e) => {
+            const rect = imageWrapper.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+
+            const centerX = rect.width / 2;
+            const centerY = rect.height / 2;
+
+            const rotateX = ((y - centerY) / centerY) * -10;
+            const rotateY = ((x - centerX) / centerX) * 10;
+
+            imageWrapper.style.transform = `rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale(1.02)`;
+            imageWrapper.style.transition = 'transform 0.1s ease-out, box-shadow 0.3s ease';
+            imageWrapper.style.boxShadow = '0 0 30px rgba(58, 123, 213, 0.4)';
+        });
+
+        imageWrapper.addEventListener('mouseleave', () => {
+            imageWrapper.style.transition = 'transform 0.6s cubic-bezier(0.23, 1, 0.32, 1), box-shadow 0.3s ease';
+            imageWrapper.style.transform = 'rotateX(0) rotateY(0) scale(1)';
+            imageWrapper.style.boxShadow = '0 10px 30px rgba(0, 0, 0, 0.6)';
+        });
+
+        // --- ЛЕТАЮЩИЕ ЗВЁЗДЫ НА CANVAS ---
+        const canvas = document.getElementById('stars-canvas');
+        const ctx = canvas.getContext('2d');
+
+        let stars = [];
+        let numStars = 400; 
+        let w, h;
+        let mouseX = 0, mouseY = 0;
+
+        function resize() {
+            w = canvas.width = window.innerWidth;
+            h = canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        window.addEventListener('mousemove', (e) => {
+            mouseX = (e.clientX - w / 2) * 0.02;
+            mouseY = (e.clientY - h / 2) * 0.02;
+        });
+
+        class Star {
+            constructor() {
+                this.reset();
+                this.z = Math.random() * 2 + 0.5;
+            }
+
+            reset() {
+                this.x = Math.random() * w;
+                this.y = Math.random() * h;
+                this.size = Math.random() * 1.5 + 0.2;
+                this.baseX = this.x;
+                this.baseY = this.y;
+                this.opacity = Math.random() * 0.8 + 0.2;
+                this.twinkleSpeed = Math.random() * 0.02 + 0.005;
+                this.twinklePhase = Math.random() * Math.PI * 2;
+            }
+
+            update() {
+                const dx = this.x - w / 2;
+                const dy = this.y - h / 2;
+                const dist = Math.sqrt(dx * dx + dy * dy);
+                
+                const speed = (dist / 1000) * this.z * 0.5;
+                
+                this.x -= (dx / dist) * speed;
+                this.y -= (dy / dist) * speed;
+
+                this.twinklePhase += this.twinkleSpeed;
+                this.opacity = 0.3 + Math.sin(this.twinklePhase) * 0.4;
+
+                if (this.x < -50 || this.x > w + 50 || this.y < -50 || this.y > h + 50) {
+                    this.reset();
+                }
+                
+                this.screenX = this.x + mouseX * this.z;
+                this.screenY = this.y + mouseY * this.z;
+            }
+
+            draw() {
+                ctx.beginPath();
+                ctx.arc(this.screenX, this.screenY, this.size, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(200, 220, 255, ${this.opacity})`;
+                ctx.fill();
+                
+                if (this.size > 1) {
+                    ctx.beginPath();
+                    ctx.arc(this.screenX, this.screenY, this.size * 2, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(58, 123, 213, ${this.opacity * 0.2})`;
+                    ctx.fill();
+                }
+            }
+        }
+
+        for (let i = 0; i < numStars; i++) {
+            stars.push(new Star());
+        }
+
+        function animate() {
+            ctx.clearRect(0, 0, w, h);
+            
+            stars.forEach(star => {
+                star.update();
+                star.draw();
+            });
+
+            requestAnimationFrame(animate);
+        }
+
+        animate();
+    </script>
+</body>
+</html>
